@@ -108,6 +108,8 @@ diesel = { workspace = true, optional = true }
 # sqlx support (optional, for DB integration)
 sqlx-core = { workspace = true, optional = true }
 
+zkwasm-rust-sdk = { git = "https://github.com/DelphinusLab/zkWasm-rust.git",branch = "moore/tiny_keccak" }
+
 [dev-dependencies]
 bcs.workspace = true
 bincode.workspace = true
@@ -146,6 +148,7 @@ asm-keccak = ["dep:keccak-asm"]
 native-keccak = []
 sha3-keccak = ["dep:sha3"]
 tiny-keccak = []
+zkwasm-rust = []
 keccak-cache = ["std", "dep:rapidhash", "dep:fixed-cache"]
 keccak-cache-global = ["keccak-cache"]
 

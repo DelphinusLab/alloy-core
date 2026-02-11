@@ -10,8 +10,8 @@ use core::{
 
 mod units;
 pub use units::{
-    DecimalSeparator, ParseUnits, Unit, UnitsError, format_ether, format_units, format_units_with,
-    parse_ether, parse_units,
+    format_ether, format_units, format_units_with, parse_ether, parse_units, DecimalSeparator,
+    ParseUnits, Unit, UnitsError,
 };
 
 mod hint;
@@ -180,7 +180,7 @@ fn keccak256_impl(bytes: &[u8]) -> B256 {
     let mut output = MaybeUninit::<B256>::uninit();
 
     cfg_if! {
-        if #[cfg(all(feature = "native-keccak", not(any(feature = "sha3-keccak", feature = "tiny-keccak", miri))))] {
+        if #[cfg(all(feature = "native-keccak", not(any(feature = "sha3-keccak", feature = "tiny-keccak", feature = "zkwasm-rust", miri))))] {
             #[link(wasm_import_module = "vm_hooks")]
             unsafe extern "C" {
                 /// When targeting VMs with native keccak hooks, the `native-keccak` feature
@@ -203,7 +203,13 @@ fn keccak256_impl(bytes: &[u8]) -> B256 {
 
             // SAFETY: The output is 32-bytes, and the input comes from a slice.
             unsafe { native_keccak256(bytes.as_ptr(), bytes.len(), output.as_mut_ptr().cast::<u8>()) };
-        } else {
+        } else if #[cfg(feature = "zkwasm-rust")] {
+            let result = zkwasm_rust_sdk::keccak::KeccakHasher::keccak256(bytes, bytes.len());
+            let bytes: [u8; 32] = unsafe {
+                 *(result.as_ptr() as *const [u8; 32])
+            };
+            output.write(B256::from(bytes));
+        }else {
             let mut hasher = Keccak256::new();
             hasher.update(bytes);
             // SAFETY: Never reads from `output`.
